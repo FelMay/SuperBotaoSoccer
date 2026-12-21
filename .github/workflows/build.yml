@@ -1,0 +1,48 @@
+name: Compilar Jogo PS1
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo do jogo
+        uses: actions/checkout@v4
+
+      - name: Instalar dependencias
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build curl unzip jq
+
+      - name: Baixar PSn00bSDK
+        run: |
+          P1="https://api"
+          P2="github"
+          P3="com/repos/Lameguy64/PSn00bSDK/releases/latest"
+          URL=$(curl -s "${P1}.${P2}.${P3}" | jq -r '.assets[] | select(.name | test("Linux.*\\.zip$")) | .browser_download_url' | head -n 1)
+          echo "Baixando de: $URL"
+          curl -fL "$URL" -o sdk.zip
+          unzip -q sdk.zip -d /tmp/psn00bsdk
+
+      - name: Compilar Executavel PS1
+        run: |
+          SDK_PATH=$(find /tmp/psn00bsdk -name "sdk.cmake" -exec dirname {} \; | sed 's|/lib/libpsn00b/cmake||')
+          export PSN00BSDK_DIR="$SDK_PATH"
+          export PATH="$PATH:$SDK_PATH/bin"
+          cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE="$SDK_PATH/lib/libpsn00b/cmake/sdk.cmake"
+          cmake --build build
+
+      - name: Gerar BIN e CUE
+        run: |
+          SDK_PATH=$(find /tmp/psn00bsdk -name "sdk.cmake" -exec dirname {} \; | sed 's|/lib/libpsn00b/cmake||')
+          export PSN00BSDK_DIR="$SDK_PATH"
+          export PATH="$PATH:$SDK_PATH/bin"
+          mkpsxiso -y iso.xml
+
+      - name: Disponibilizar Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperBotaoSoccer-PS1
+          path: |
+            SuperBotaoSoccer.bin
+            SuperBotaoSoccer.cue
