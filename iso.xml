@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<iso_project image_name="SuperBotaoSoccer.bin" cue_sheet="SuperBotaoSoccer.cue" no_xa="1">
+<track type="data">
+<identifiers
+system ="PLAYSTATION"
+application ="PLAYSTATION"
+volume ="BOTAO_SOCCER"
+/>
+<license file="${PSN00BSDK_DIR}/share/licenses/infousa.dat"/>
+<directory_tree>
+<file name="SYSTEM.CNF" type="data">
+BOOT = cdrom:\BOTAOSOCCER.EXE;1
+TCB = 4
+EVENT = 10
+STACK = 801FFFF0
+</file>
+<file name="BOTAOSOCCER.EXE" type="data" source="build/botaosoccer.exe"/>
+</directory_tree>
+</track>
+</iso_project>
